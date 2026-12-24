@@ -1,6 +1,6 @@
 import React from 'react'
 import {Sparkles,NotepadText} from 'lucide-react'
-// import Workloadform from '@/components/Analyzer/Workloadform'
+import Workloadform from '@/components/Analyzer/Workloadform'
 
 
 function Analyzer() {
@@ -28,8 +28,8 @@ function Analyzer() {
       </div>
     </div>
     <div className='manual-form'>
-      {/* <Workloadform/> */}
-      Form is Added Later
+      <Workloadform/>
+    
     </div>
   
    </main>

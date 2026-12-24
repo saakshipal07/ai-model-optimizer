@@ -1,0 +1,391 @@
+    "use client"
+
+import { useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+
+// 1. Define the structure of one workload
+type Workload = {
+  id: number;
+  provider: string;
+  model: string;
+  requestsPerMonth: string;
+  inputTokens: string;
+  outputTokens: string;
+  taskType: string;
+  qualityRequirement: string;
+  repeatedPrefixShare: string;
+  batchEligibleShare: string;
+};
+
+const modelOptions: Record<string, string[]> = {
+  OpenAI: ["GPT-4.1", "GPT-4.1 mini", "GPT-4.1 nano"],
+  Anthropic: ["Claude Sonnet", "Claude Haiku", "Claude Opus"],
+  Google: ["Gemini Pro", "Gemini Flash"],
+  Mistral: ["Mistral Large", "Mistral Small"],
+  DeepSeek: ["DeepSeek V3", "DeepSeek R1"],
+  Groq: ["Llama hosted on Groq"],
+};
+// 2. Create an empty workload
+const createWorkload = (id: number): Workload => ({
+  id,
+  provider: "",
+  model: "",
+  requestsPerMonth: "",
+  inputTokens: "",
+  outputTokens: "",
+  taskType: "",
+  qualityRequirement: "",
+  repeatedPrefixShare: "",
+  batchEligibleShare: "",
+});
+
+export default function WorkloadForm() {
+  
+  // 3. Store multiple workloads in an array
+  const [workloads, setWorkloads] = useState<Workload[]>([
+    createWorkload(1),
+  ]);
+ 
+
+
+  // 4. Update an individual field
+  const handleChange = (
+    id: number,
+    field: keyof Workload,
+    value: string
+  ) => {
+    setWorkloads((previousWorkloads) =>
+      previousWorkloads.map((workload) =>
+        workload.id === id
+          ? { ...workload, [field]: value }
+          : workload
+      )
+    );
+  }
+
+  // 5. Add another workload
+  const addWorkload = () => {
+    setWorkloads((previousWorkloads) => [
+      ...previousWorkloads,
+      createWorkload(Date.now()),
+    ]);
+  };
+
+  // 6. Remove a workload
+  const removeWorkload = (id: number) => {
+    setWorkloads((previousWorkloads) =>
+      previousWorkloads.filter(
+        (workload) => workload.id !== id
+      )
+    );
+  };
+
+  // 7. Submit the form
+  const handleSubmit = (e:React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    console.log("Submitted workloads:", workloads);
+
+    // Next step: validate and send workloads
+    // to the cost calculation engine.
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="w-full max-w-4xl mx-auto flex flex-col gap-8"
+    >
+
+      {workloads.map((workload, index) => {
+
+        const availableModels=modelOptions[workload.provider]??[];
+        
+      
+      return(
+        
+        <div
+          key={workload.id}
+          className="border border-gray-700 rounded-2xl p-6 flex flex-col gap-5"
+        >
+
+          {/* Workload heading */}
+          <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-semibold">
+              Workload {index + 1}
+            </h2>
+
+            {workloads.length > 1 && (
+              <button
+                type="button"
+                onClick={() => removeWorkload(workload.id)}
+                className="text-red-400 flex items-center gap-2"
+                // aria-label={Remove workload ${index + 1}}
+              >
+                <Trash2 size={18} />
+                Remove
+              </button>
+            )}
+          </div>
+
+          {/* Provider */}
+          <div className="flex flex-col gap-2">
+            <label>Current Provider</label>
+
+            <select
+              required
+              value={workload.provider}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "provider",
+                  e.target.value
+                )
+              }
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            >
+              <option value="">Select provider</option>
+              <option value="OpenAI">OpenAI</option>
+              <option value="Anthropic">Anthropic</option>
+              <option value="Google">Google</option>
+              <option value="Mistral">Mistral</option>
+              <option value="DeepSeek">DeepSeek</option>
+              <option value="Groq">Groq</option>
+              <option value="Together">Together AI</option>
+            </select>
+          </div>
+
+          {/* Model */}
+          <div className="flex flex-col gap-2">
+            <label>Current Model</label>
+
+            
+            <select className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+                 value={workload.model}
+                onChange={(e) =>
+               handleChange(workload.id, "model", e.target.value)
+                     } >
+  <option value="">Select model</option>
+
+  {availableModels.map((model) => (
+    <option key={model} value={model}>
+      {model}
+    </option>
+  ))}
+</select>
+          </div>
+
+          {/* Request volume */}
+          <div className="flex flex-col gap-2">
+            <label>Requests per Month</label>
+
+            <input
+              required
+              type="number"
+              min="1"
+              step='1'
+              value={workload.requestsPerMonth}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "requestsPerMonth",
+                  e.target.value
+                )
+              }
+              placeholder="e.g. 40000"
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            />
+          </div>
+
+          {/* Token information */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div className="flex flex-col gap-2">
+              <label>Average Input Tokens</label>
+
+              <input
+                required
+                type="number"
+                min="0"
+                step='1'
+                value={workload.inputTokens}
+                onChange={(e) =>
+                  handleChange(
+                    workload.id,
+                    "inputTokens",
+                    e.target.value
+                  )
+                }
+                placeholder="e.g. 2000"
+                className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label>Average Output Tokens</label>
+
+              <input
+                required
+                type="number"
+                min="0"
+                value={workload.outputTokens}
+                onChange={(e) =>
+                  handleChange(
+                    workload.id,
+                    "outputTokens",
+                    e.target.value
+                  )
+                }
+                placeholder="e.g. 500"
+                className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+              />
+            </div>
+
+          </div>
+
+          {/* Task type */}
+          <div className="flex flex-col gap-2">
+            <label>Task Type</label>
+
+            <select
+              required
+              value={workload.taskType}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "taskType",
+                  e.target.value
+                )
+              }
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            >
+              <option value="">Select task type</option>
+              <option value="chat">Chat</option>
+              <option value="classification">
+                Classification / Extraction
+                  </option>
+              <option value="summarization">
+                Summarization
+              </option>
+              <option value="code">
+                Code Generation
+              </option>
+              <option value="rag">RAG / Q&A</option>
+              <option value="agentic">
+                Agentic / Multi-step
+              </option>
+            </select>
+          </div>
+
+          {/* Quality requirement */}
+          <div className="flex flex-col gap-2">
+            <label>Quality Requirement</label>
+
+            <select
+              required
+              value={workload.qualityRequirement}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "qualityRequirement",
+                  e.target.value
+                )
+              }
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            >
+              <option value="">Select quality requirement</option>
+              <option value="frontier">
+                Must stay frontier
+              </option>
+              <option value="good-enough">
+                Good enough is fine
+              </option>
+              <option value="cheapest">
+                Cheapest that works
+              </option>
+            </select>
+          </div>
+
+          {/* Repeated prefix percentage */}
+          <div className="flex flex-col gap-2">
+            <label>
+              Repeated Input Prefix Share (%)
+            </label>
+
+            <input
+              required
+              type="number"
+              min="0"
+              max="100"
+              step='1'
+              value={workload.repeatedPrefixShare}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "repeatedPrefixShare",
+                  e.target.value
+                )
+              }
+              placeholder="e.g. 40"
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            />
+
+            <p className="text-sm text-gray-400">
+              Percentage of input tokens repeated across requests.
+            </p>
+          </div>
+
+          {/* Batch percentage */}
+          <div className="flex flex-col gap-2">
+            <label>
+              Requests That Can Wait 24 Hours (%)
+            </label>
+
+            <input
+              required
+              type="number"
+              min="0"
+              max="100"
+              step='1'
+              value={workload.batchEligibleShare}
+              onChange={(e) =>
+                handleChange(
+                  workload.id,
+                  "batchEligibleShare",
+                  e.target.value
+                )
+              }
+              placeholder="e.g. 20"
+              className="bg-slate-900 border border-gray-700 rounded-lg p-3"
+            />
+          </div>
+
+        </div>
+      )
+    })}
+
+      {/* ends here */}
+       {/* Add another workload */}
+      <button
+        type="button"
+        onClick={addWorkload}
+        className="border border-dashed border-violet-500 rounded-xl p-4 flex items-center justify-center gap-2 text-violet-400 hover:bg-violet-500/10"
+      >
+        <Plus size={20} />
+        Add Another Workload
+      </button>
+
+      {/* Calculate button */}
+      <button
+        type="submit"
+        className="bg-violet-600 hover:bg-violet-700 rounded-xl p-4 font-semibold text-white"
+      >
+        Calculate My Savings
+      </button>
+
+    </form>
+  );
+}
+
+ 
+
+

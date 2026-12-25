@@ -21,15 +21,16 @@ type Workload = {
   qualityRequirement: string;
   repeatedPrefixShare: string;
   batchEligibleShare: string;
+  status:string
 };
 
 const modelOptions: Record<string, string[]> = {
-  OpenAI: ["GPT-4.1", "GPT-4.1 mini", "GPT-4.1 nano"],
-  Anthropic: ["Claude Sonnet", "Claude Haiku", "Claude Opus"],
-  Google: ["Gemini Pro", "Gemini Flash"],
-  Mistral: ["Mistral Large", "Mistral Small"],
-  DeepSeek: ["DeepSeek V3", "DeepSeek R1"],
-  Groq: ["Llama hosted on Groq"],
+  OpenAI: ["gpt-4o-mini","gpt-5.4","gpt-5.4-mini","gpt-5.2","gpt-5.6-luna","gpt-5.6-terra","gpt-6.1-terra","gpt-6-luna"],
+  Anthropic: ["Claude Haiku 4.5", "Claude Sonnet 4.5", "Claude Sonnet 5.5","Claude Sonnet 5.6","Claude Opus 5.6"],
+  Google: ["gemini-4-carbon", "gemini-4-neon","gemini-helium"],
+  Mistral: ["Mistral Large 4", "Mistral Small 4","Mistral 5 Flash","Mistral 5 Nano"],
+  DeepSeek: ["DeepSeek-V4-Flash","DeepSeek-V4-Pro"],
+  Groq: ["GLM 5.3","Kimi K3","Ember-1"],
 };
 // 2. Create an empty workload
 const createWorkload = (id: number): Workload => ({
@@ -43,6 +44,7 @@ const createWorkload = (id: number): Workload => ({
   qualityRequirement: "",
   repeatedPrefixShare: "",
   batchEligibleShare: "",
+  status:""
 });
 
 export default function WorkloadForm() {
@@ -77,6 +79,7 @@ export default function WorkloadForm() {
       ...previousWorkloads,
       createWorkload(Date.now()),
     ]);
+    console.log(addWorkload)
   };
 
   // 6. Remove a workload
@@ -147,6 +150,7 @@ export default function WorkloadForm() {
   // 7. Submit the form
   const handleSubmit = (e:React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+  
 
     console.log("Submitted workloads:", workloads);
     const error=workloads.map(validateWorkload).find((mess)=> mess !== "");
@@ -154,29 +158,32 @@ export default function WorkloadForm() {
       alert(error);
       return;
     }
-        
     try {
     const results = workloads.map((workload) => {
-      const pricing =modelPricing[workload.model];
+      const pricing =modelPricing.find((model)=>model.name === workload.model);
+      console.log("Pricing is here-", pricing)
+
       if (!pricing) {
         throw new Error(`Pricing not found for ${workload.model}`);
       }
-
       const cost = calculateWorkloadCost({
         requestsPerMonth: Number(workload.requestsPerMonth),
         inputTokens: Number(workload.inputTokens),
         outputTokens: Number(workload.outputTokens),
         inputPrice: pricing.inputPrice,
         outputPrice: pricing.outputPrice,
+        status:pricing.status
       });
-
           return {
         ...workload,
-        ...cost,
-      };
-    });
+        ...cost,};
+      }
+
+  );
+    console.log("Result",results)
 
     localStorage.setItem("calculateResults",JSON.stringify(results));
+ 
 
     rout.push("/results");
 

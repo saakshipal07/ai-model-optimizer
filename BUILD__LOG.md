@@ -83,3 +83,34 @@ Next Task:
 - creating Result dashboard (Third Page).
 
 --------------------------------------------------------------------------------------------------------
+
+Day 4 (25-12-2026)
+Hours worked: [4hr]
+
+Today's Implementation 
+1) designing a Result dashboard(Thirdpage).
+2) work on responsiveness of page.
+3) Implementing logic for show a calculated date in dashboard.
+4) prepare a data of each company(provider) models
+
+Learning:
+1) Understand some validation logics.
+2) some logic which really help me to shown data in dashboard
+3) importance of seperate file for data and updation of local storage.
+
+Technology Used:
+- TypeScript
+- Tailwind CSS
+- Next.js
+
+Stuck on:
+1) some form logics for showing data on the page.
+2) Implementing a each company(Provider) model's data.
+
+Solution:
+1) Resolve the logic of showing calculated value on page by using localstorage updation and AI 
+2) for Implementing each Provider(company) model's data using each provider's official site(docs)
+  for checking each model's name,price(input/output), and also its status. 
+
+Next Task:
+- implementing Recommendation functionality.

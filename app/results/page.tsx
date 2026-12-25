@@ -2,14 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  DollarSign,
-  TrendingUp,
-  Cpu,
-  Coins,
-  Activity,
-} from "lucide-react";
+import { ArrowLeft, DollarSign,TrendingUp,Cpu,Coins, Activity,} from "lucide-react";
+import { modelPricing } from "@/data/modelPrice";
+
+
 
 type CalculationResult = {
   id: number;
@@ -22,9 +18,11 @@ type CalculationResult = {
   inputCost: number;
   outputCost: number;
   totalCost: number;
+  status:string
 };
 
 export default function Result() {
+   
   const [results, setResults] = useState<CalculationResult[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -32,7 +30,8 @@ export default function Result() {
   // Get saved calculation results
   useEffect(() => {
     try {
-      const savedResults = localStorage.getItem("calculationResults");
+      const savedResults = localStorage.getItem("calculateResults");
+      console.log(savedResults)
 
       if (savedResults) {
         //eslint-disable-next-line react-hooks/set-state-in-effect
@@ -92,7 +91,7 @@ export default function Result() {
         </p>
 
         <button
-          onClick={() => router.push("/analyzer")}
+          onClick={() => router.push("/analyse")}
           className="mt-6 rounded-lg bg-white text-black px-5 py-3 font-medium hover:bg-gray-200"
         >
           Go to Analyzer
@@ -215,11 +214,12 @@ export default function Result() {
 
         <div className="bg-[#18181b] border border-gray-800 rounded-xl overflow-x-auto">
 
-          <table className="w-full text-left min-w-[700px]">
+          <table className="w-full text-left min-w-175">
             <thead className="bg-[#222225] text-gray-400 text-sm">
               <tr>
                 <th className="p-4">Provider</th>
                 <th className="p-4">Model</th>
+                <th className="p-4">Status</th>
                 <th className="p-4">Task Type</th>
                 <th className="p-4">Input Cost</th>
                 <th className="p-4">Output Cost</th>
@@ -228,13 +228,19 @@ export default function Result() {
             </thead>
 
             <tbody>
-              {results.map((item) => (
+            
+              {results.map((item) => {
+                
+                const selecteditm=modelPricing.find((mod)=> mod.id === item.model)
+
+                return(
                 <tr
                   key={item.id}
                   className="border-t border-gray-800 text-sm hover:bg-[#202024]"
                 >
                   <td className="p-4">{item.provider}</td>
                   <td className="p-4 font-medium">{item.model}</td>
+                  <td className="p-4 font-medium">{selecteditm ?.status ??"unknown"}</td>
                   <td className="p-4 text-gray-400">
                     {item.taskType}
                   </td>
@@ -247,8 +253,8 @@ export default function Result() {
                   <td className="p-4 font-semibold text-green-400">
                     {formatCurrency(item.totalCost)}
                   </td>
-                </tr>
-              ))}
+                </tr>)
+     })}
             </tbody>
           </table>
 

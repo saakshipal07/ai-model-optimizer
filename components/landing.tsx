@@ -5,6 +5,7 @@ import Analyzer from '@/components/Analyzer/analyzer'
 import { useState } from 'react'
 
 function Landing() {
+ 
   const [showAnalyzer,setShowAnalyzer]=useState<boolean>(false);
   
   const handelSubmit =()=>{

@@ -1,5 +1,5 @@
-import { modelPricing } from "@/data/modelPrice";
-import React from 'react'
+// import { modelPricing } from "@/data/modelPrice";
+// import React from 'react'
 
 type CostInput = {
   requestsPerMonth: number;
@@ -7,6 +7,7 @@ type CostInput = {
   outputTokens: number;
   inputPrice: number;
   outputPrice: number;
+  status:string
 };
 
 export function calculateWorkloadCost(data: CostInput) {
@@ -30,6 +31,7 @@ export function calculateWorkloadCost(data: CostInput) {
     inputCost,
     outputCost,
     totalCost,
+    status
   };
 }
 

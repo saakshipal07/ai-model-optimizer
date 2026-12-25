@@ -3,8 +3,8 @@ Hours worked: [1.5hr]
 
 Today's Implementation 
 1) Initialize a Project with Next.js and TypeScript.
-2) Create a Navbar and body section .
-3) Commit home page of project in git.
+2) setup folder Structure.
+3) initial commit of project in git.
 
 Learning:
 1) Understand the file structure of Next.js and TypeScript project.
@@ -16,5 +16,70 @@ Technology Used:
 - Tailwind CSS
 
 Stuck on:
-1) Styling a body Section and write a professional tag line in body section.
+1) designing pages of project.
 
+solution:
+- By using chatgpt and some Pintrest options decide a design of first page UI design.
+
+Next Task:
+-Implementing 1st page according to my desired design.
+---------------------------------------------------------------------------------------------
+Day 2 (23-12-2026)
+Hours worked: [3.5hr]
+
+Today's Implementation 
+1) designing a responsive first page.
+2) Create a Navbar and body section .
+3) work on responsiveness of page.
+
+Learning:
+1) Understand to create a responsive page.
+
+Technology Used:
+- TypeScript
+- Tailwind CSS
+- Next.js
+
+Stuck on:
+1) Styling a body Section and write a professional tag line in body section.
+2) for built responsive page in each-width. 
+
+Solution:
+1) by using tailwind.css doc fix nav width property for each width size.
+2) for professional tagline and text using google AI and gemini.
+
+Next Task:
+- implementing Analyzer page (Second Page).
+
+-------------------------------------------------------------------------------------------------------- 
+Day 3 (24-12-2026)
+Hours worked: [5hr]
+
+Today's Implementation 
+1) designing a second page.
+2) work on responsiveness of page.
+3) Creating Form and its field logic.
+
+Learning:
+1) Understand some validation logics.
+
+Technology Used:
+- TypeScript
+- Tailwind CSS
+- Next.js
+
+Stuck on:
+1) Styling a form Section and write a professional tag line in body section and fields in form .
+2) for built responsive page in each-width. 
+3) some form logics.(percentage validation, localstorage)
+
+Solution:
+1) by using tailwind.css doc fix styling.
+2) for professional tagline and text using google AI and gemini.
+3) For some logic issues also using AI.
+
+Next Task:
+- implementing form onsubmit functionality.
+- creating Result dashboard (Third Page).
+
+--------------------------------------------------------------------------------------------------------

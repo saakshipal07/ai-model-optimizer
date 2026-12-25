@@ -1,9 +1,15 @@
     "use client"
 
-import { useState } from "react";
+import { useState,useEffect} from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {calculateWorkloadCost} from '@/library/costCalculator'
+import { modelPricing } from "@/data/modelPrice";
+// import Result from "@/components/results/page"
 
-// 1. Define the structure of one workload
+
+
+
 type Workload = {
   id: number;
   provider: string;
@@ -40,13 +46,15 @@ const createWorkload = (id: number): Workload => ({
 });
 
 export default function WorkloadForm() {
+  const rout=useRouter();
+
+  
   
   // 3. Store multiple workloads in an array
   const [workloads, setWorkloads] = useState<Workload[]>([
     createWorkload(1),
   ]);
- 
-
+  const [isload,setIsload]=useState(false);
 
   // 4. Update an individual field
   const handleChange = (
@@ -79,16 +87,109 @@ export default function WorkloadForm() {
       )
     );
   };
+  useEffect(()=>{
+    const saveData=localStorage.getItem("workloads");
+    if(saveData)
+      {
+      try{
+        const paresdata:Workload[]= JSON.parse(saveData);
+        //eslint-disable-next-line react-hooks/set-state-in-effect
+        setWorkloads(paresdata);
+      }
+      catch{
+        localStorage.removeItem("workloads")
+      }
+    }
+    setIsload(true);
+
+  },[])
+
+  useEffect(()=>{
+    if(isload){
+      localStorage.setItem('workloads',JSON.stringify(workloads))
+    }
+  },[workloads,isload])
+
+
+  const isvalidPercentage=(value:string)=>{
+    const num=Number(value)
+    return(
+      value.trim() !== '' &&
+      Number.isFinite(num) && 
+      num>=0 && num<=100
+    )
+  }
+
+  const validateWorkload = (workload: Workload) => {
+  if (!workload.provider) {
+    return "Please select a provider.";
+  }
+
+  if (!workload.model) {
+    return "Please select a model.";
+  }
+
+  if (Number(workload.requestsPerMonth) <= 0) {
+    return "Requests per month must be greater than zero.";
+  }
+
+  if (!isvalidPercentage(workload.repeatedPrefixShare)) {
+    return "Repeated prefix share must be between 0 and 100.";
+  }
+
+  if (!isvalidPercentage(workload.batchEligibleShare)) {
+    return "Batch eligible share must be between 0 and 100.";
+  }
+
+  return "";
+};
 
   // 7. Submit the form
   const handleSubmit = (e:React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     console.log("Submitted workloads:", workloads);
+    const error=workloads.map(validateWorkload).find((mess)=> mess !== "");
+    if(error){
+      alert(error);
+      return;
+    }
+        
+    try {
+    const results = workloads.map((workload) => {
+      const pricing =modelPricing[workload.model];
+      if (!pricing) {
+        throw new Error(`Pricing not found for ${workload.model}`);
+      }
 
-    // Next step: validate and send workloads
-    // to the cost calculation engine.
-  };
+      const cost = calculateWorkloadCost({
+        requestsPerMonth: Number(workload.requestsPerMonth),
+        inputTokens: Number(workload.inputTokens),
+        outputTokens: Number(workload.outputTokens),
+        inputPrice: pricing.inputPrice,
+        outputPrice: pricing.outputPrice,
+      });
+
+          return {
+        ...workload,
+        ...cost,
+      };
+    });
+
+    localStorage.setItem("calculateResults",JSON.stringify(results));
+
+    rout.push("/results");
+
+  } catch (error) {
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong"
+    );
+  }
+};
+  
+  
 
   return (
     <form
@@ -134,12 +235,19 @@ export default function WorkloadForm() {
             <select
               required
               value={workload.provider}
-              onChange={(e) =>
+              onChange={(e) =>{
                 handleChange(
                   workload.id,
                   "provider",
                   e.target.value
+                );
+                handleChange(
+                  workload.id,
+                  "model",
+                  ""
                 )
+                }
+
               }
               className="bg-slate-900 border border-gray-700 rounded-lg p-3"
             >
@@ -150,7 +258,7 @@ export default function WorkloadForm() {
               <option value="Mistral">Mistral</option>
               <option value="DeepSeek">DeepSeek</option>
               <option value="Groq">Groq</option>
-              <option value="Together">Together AI</option>
+             
             </select>
           </div>
 
@@ -384,6 +492,7 @@ export default function WorkloadForm() {
 
     </form>
   );
+  
 }
 
  

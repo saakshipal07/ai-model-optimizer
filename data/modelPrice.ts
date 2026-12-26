@@ -1,12 +1,9 @@
 export type CacheOption = {
   duration?: "5m" | "30m" | "1h" | "provider-managed";
 
-  // Price per 1 million tokens
   cacheHitPrice?: number;
   cacheWritePrice?: number;
   contextCachePrice?: number;
-
-  // Whether a separate cache-write charge applies
   writeChargeStatus?: "required" | "none" | "unknown";
 
   notes?: string;

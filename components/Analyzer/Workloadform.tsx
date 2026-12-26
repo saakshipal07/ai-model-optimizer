@@ -47,9 +47,11 @@ const createWorkload = (id: number): Workload => ({
   status:""
 });
 
+
+
 export default function WorkloadForm() {
   const rout=useRouter();
-
+   
   
   
   // 3. Store multiple workloads in an array
@@ -57,6 +59,8 @@ export default function WorkloadForm() {
     createWorkload(1),
   ]);
   const [isload,setIsload]=useState(false);
+
+  
 
   // 4. Update an individual field
   const handleChange = (
@@ -203,6 +207,43 @@ export default function WorkloadForm() {
       onSubmit={handleSubmit}
       className="w-full max-w-4xl mx-auto flex flex-col gap-8"
     >
+      {/* AI description */}
+      {/* Plain-English AI Intake */}
+{/* <div className="border border-violet-500/40 rounded-2xl p-6 flex flex-col gap-4">
+
+  <div>
+    <h2 className="text-2xl font-semibold">
+      Describe Your AI Workload
+    </h2>
+
+    <p className="text-sm text-gray-400 mt-2">
+      Describe how your application uses AI in your own words.
+      Our AI will extract the workload details for you.
+    </p>
+  </div>
+
+  <textarea
+    rows={5}
+    placeholder="Example: I run a customer support chatbot that receives 50,000 requests per month. Each request uses around 1,000 input tokens and generates 300 output tokens. I need good-quality responses."
+    className="w-full bg-slate-900 border border-gray-700 rounded-lg p-4 outline-none focus:border-violet-500 resize-y"
+  />
+
+  <button
+  onClick={handleAnalyze}
+    type="button"
+    disabled={!description.trim() ||loading}
+    className="bg-violet-600 hover:bg-red-700 rounded-xl p-3 font-semibold text-white"
+  >
+    Analyze with AI
+  </button>
+
+  <p className="text-xs text-gray-400">
+    AI-extracted information will be shown for your review
+    before any cost calculation.
+  </p>
+
+</div> */}
+
 
       {workloads.map((workload, index) => {
 

@@ -116,28 +116,36 @@ Next Task:
 
 ------------------------------------------------------------------------------------------------------
 Day 5 (26-12-2026)
-Hours worked: [5.5hr]
+Hours worked: [8hr]
 
 Today's Implementation 
 1) understand the recommandation functionality.
 2) Implementing recommandation functionality .
 3) redesign the Result dashboard according to docs statement.
+3) caching data is shown on result Dashboard (Prompt Caching Optimization) section.
 
 Learning:
 1) Learn some recommanded logic function which really help me in recommandation functionality.
+2) About caching data of model and its value.
 
 Technology Used:
 - TypeScript
 - Tailwind CSS
 - Next.js
+- AI (chatgpt) 
+
 
 Stuck on:
 1) some form logics for showing data on the page.
-2) Implementing a same tier or quality relavent model on recommandation section .
+2) Implementing a same tier or quality relavent model on recommandation section.
+3) In caching value and data.
+4) cahcing value implementaion on result dashboard.
 
 Solution:
 1) for some logic related issue i use google for it .
+2) for clear a logic of caching I use chatgpt and for read a value of caching i use oficial model docs.
 
 
 Next Task:
-- create a optimization levers and showing its value on result page.
+- create a Batching and showing its value on result dashboard.
+

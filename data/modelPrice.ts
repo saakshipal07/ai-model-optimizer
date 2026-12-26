@@ -1,15 +1,41 @@
- type ModelPricing = {
+export type CacheOption = {
+  duration?: "5m" | "30m" | "1h" | "provider-managed";
+
+  // Price per 1 million tokens
+  cacheHitPrice?: number;
+  cacheWritePrice?: number;
+  contextCachePrice?: number;
+
+  // Whether a separate cache-write charge applies
+  writeChargeStatus?: "required" | "none" | "unknown";
+
+  notes?: string;
+};
+
+
+
+export type ModelPricing = {
   id: string;
   name: string;
   provider: string;
+
   tier: "flagship" | "mid-tier" | "smallest";
+
+  // Price per 1 million tokens
   inputPrice: number;
   outputPrice: number;
+
   status: "active" | "deprecated";
+
+  caching?: CacheOption[];
 };
 
 export const modelPricing: ModelPricing[] = [
-  // OpenAI
+
+ 
+  // OPENAI
+ 
+
   {
     id: "gpt-4o-mini",
     name: "gpt-4o-mini",
@@ -17,8 +43,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 0.15,
     outputPrice: 0.60,
-    status: "deprecated"
+    status: "deprecated",
+    caching: [
+      {
+        cacheHitPrice: 0.075,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "gpt-5.4",
     name: "gpt-5.4",
@@ -26,8 +59,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 2.5,
     outputPrice: 15,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.075,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "gpt-5.4-mini",
     name: "gpt-5.4-mini",
@@ -35,8 +75,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 0.75,
     outputPrice: 4.50,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.075,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "gpt-5.2",
     name: "gpt-5.2",
@@ -44,8 +91,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 1.75,
     outputPrice: 14,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.175,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "gpt-5.6-luna",
     name: "gpt-5.6-luna",
@@ -53,8 +107,17 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 0.20,
     outputPrice: 1.20,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "30m",
+        cacheHitPrice: 0.20,
+        cacheWritePrice: 0.25,
+        writeChargeStatus: "required"
+      }
+    ]
   },
+
   {
     id: "gpt-5.6-terra",
     name: "gpt-5.6-terra",
@@ -62,8 +125,17 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 2,
     outputPrice: 12,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "30m",
+        cacheHitPrice: 0.20,
+        cacheWritePrice: 2.50,
+        writeChargeStatus: "required"
+      }
+    ]
   },
+
   {
     id: "gpt-6-luna",
     name: "gpt-6-luna",
@@ -71,8 +143,17 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 0.10,
     outputPrice: 0.50,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "30m",
+        cacheHitPrice: 0.02,
+        cacheWritePrice: 0.25,
+        writeChargeStatus: "required"
+      }
+    ]
   },
+
   {
     id: "gpt-6.1-terra",
     name: "gpt-6.1-terra",
@@ -80,10 +161,22 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 1,
     outputPrice: 5,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "30m",
+        cacheHitPrice: 0.05,
+        cacheWritePrice: 1.25,
+        writeChargeStatus: "required"
+      }
+    ]
   },
 
-  // Anthropic
+
+  // =========================
+  // ANTHROPIC
+  // =========================
+
   {
     id: "Claude Haiku 4.5",
     name: "Claude Haiku 4.5",
@@ -91,8 +184,23 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 1,
     outputPrice: 5,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "5m",
+        cacheWritePrice: 1.25,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      },
+      {
+        duration: "1h",
+        cacheWritePrice: 2,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      }
+    ]
   },
+
   {
     id: "Claude Sonnet 4.5",
     name: "Claude Sonnet 4.5",
@@ -100,8 +208,23 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 3,
     outputPrice: 15,
-    status: "deprecated"
+    status: "deprecated",
+    caching: [
+      {
+        duration: "5m",
+        cacheWritePrice: 3.75,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      },
+      {
+        duration: "1h",
+        cacheWritePrice: 6,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      }
+    ]
   },
+
   {
     id: "Claude Sonnet 5.5",
     name: "Claude Sonnet 5.5",
@@ -109,8 +232,23 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 2,
     outputPrice: 10,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "5m",
+        cacheWritePrice: 2.50,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      },
+      {
+        duration: "1h",
+        cacheWritePrice: 4,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      }
+    ]
   },
+
   {
     id: "Claude Sonnet 5.6",
     name: "Claude Sonnet 5.6",
@@ -118,8 +256,23 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 2,
     outputPrice: 10,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "5m",
+        cacheWritePrice: 2.50,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      },
+      {
+        duration: "1h",
+        cacheWritePrice: 4,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      }
+    ]
   },
+
   {
     id: "Claude Opus 5.6",
     name: "Claude Opus 5.6",
@@ -127,10 +280,28 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 4,
     outputPrice: 20,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "5m",
+        cacheWritePrice: 5,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      },
+      {
+        duration: "1h",
+        cacheWritePrice: 8,
+        writeChargeStatus: "required",
+        notes: "Cache-read price not supplied."
+      }
+    ]
   },
 
-  // Google
+
+  // =========================
+  // GOOGLE GEMINI
+  // =========================
+
   {
     id: "gemini-4-carbon",
     name: "gemini-4-carbon",
@@ -138,8 +309,16 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 4,
     outputPrice: 20,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 0.20,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   },
+
   {
     id: "gemini-4-neon",
     name: "gemini-4-neon",
@@ -147,8 +326,16 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 3,
     outputPrice: 15,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 0.15,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   },
+
   {
     id: "gemini-helium",
     name: "gemini-helium",
@@ -156,10 +343,21 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 1.50,
     outputPrice: 7.50,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 0.075,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   },
 
-  // Mistral
+
+  // =========================
+  // MISTRAL
+  // =========================
+
   {
     id: "Mistral Large 4",
     name: "Mistral Large 4",
@@ -167,8 +365,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 0.7,
     outputPrice: 2.1,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.07,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "Mistral Small 4",
     name: "Mistral Small 4",
@@ -178,6 +383,7 @@ export const modelPricing: ModelPricing[] = [
     outputPrice: 0.6,
     status: "active"
   },
+
   {
     id: "Mistral 5 Flash",
     name: "Mistral 5 Flash",
@@ -185,8 +391,15 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 0.21,
     outputPrice: 0.6,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.025,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
+
   {
     id: "Mistral 5 Nano",
     name: "Mistral 5 Nano",
@@ -194,10 +407,20 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 0.105,
     outputPrice: 0.3,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        cacheHitPrice: 0.0125,
+        writeChargeStatus: "unknown"
+      }
+    ]
   },
 
-  // DeepSeek
+
+  // =========================
+  // DEEPSEEK
+  // =========================
+
   {
     id: "DeepSeek-V4-Flash",
     name: "DeepSeek-V4-Flash",
@@ -207,6 +430,7 @@ export const modelPricing: ModelPricing[] = [
     outputPrice: 0.28,
     status: "active"
   },
+
   {
     id: "DeepSeek-V4-Pro",
     name: "DeepSeek-V4-Pro",
@@ -217,7 +441,11 @@ export const modelPricing: ModelPricing[] = [
     status: "active"
   },
 
-  // Groq - hosted open-weight models
+
+  // =========================
+  // GROQ
+  // =========================
+
   {
     id: "GLM 5.3",
     name: "GLM 5.3",
@@ -225,8 +453,16 @@ export const modelPricing: ModelPricing[] = [
     tier: "smallest",
     inputPrice: 1.75,
     outputPrice: 5.50,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 1.0,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   },
+
   {
     id: "Kimi K3",
     name: "Kimi K3",
@@ -234,8 +470,16 @@ export const modelPricing: ModelPricing[] = [
     tier: "flagship",
     inputPrice: 3.75,
     outputPrice: 18.75,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 0.30,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   },
+
   {
     id: "Ember-1",
     name: "Ember-1",
@@ -243,6 +487,14 @@ export const modelPricing: ModelPricing[] = [
     tier: "mid-tier",
     inputPrice: 3,
     outputPrice: 15,
-    status: "active"
+    status: "active",
+    caching: [
+      {
+        duration: "provider-managed",
+        contextCachePrice: 1.0,
+        notes: "Context caching price supplied; exact charge type needs verification."
+      }
+    ]
   }
+
 ];

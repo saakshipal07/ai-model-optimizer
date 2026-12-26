@@ -2,36 +2,58 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, DollarSign,TrendingUp,Cpu,Coins, Activity,} from "lucide-react";
+import {
+  ArrowLeft,
+  TrendingDown,
+  DollarSign,
+  Cpu,
+  Clock,
+  Lock,
+  Layers,
+  GitBranch,
+} from "lucide-react";
+
 import { modelPricing } from "@/data/modelPrice";
-
-
 
 type CalculationResult = {
   id: number;
   provider: string;
   model: string;
-  requestsPerMonth: string;
-  inputTokens: string;
-  outputTokens: string;
+  requestsPerMonth: string | number;
+  inputTokens: string | number;
+  outputTokens: string | number;
   taskType: string;
   inputCost: number;
   outputCost: number;
   totalCost: number;
-  status:string
+  status: string;
+  qualityRequirement?: string;
+};
+
+type Recommendation = {
+  id: string;
+  name: string;
+  provider: string;
+  monthlyCost: number;
+  savings: number;
+  tier: string;
+};
+
+const tierRank: Record<string, number> = {
+  flagship: 1,
+  "mid-tier": 2,
+  smallest: 3,
 };
 
 export default function Result() {
-   
   const [results, setResults] = useState<CalculationResult[]>([]);
   const [loading, setLoading] = useState(true);
+
   const router = useRouter();
 
-  // Get saved calculation results
   useEffect(() => {
     try {
       const savedResults = localStorage.getItem("calculateResults");
-      console.log(savedResults)
 
       if (savedResults) {
         //eslint-disable-next-line react-hooks/set-state-in-effect
@@ -44,24 +66,6 @@ export default function Result() {
     }
   }, []);
 
-  // Calculate total costs
-  const totalMonthlyCost = results.reduce(
-    (total, item) => total + item.totalCost,
-    0
-  );
-
-  const totalInputCost = results.reduce(
-    (total, item) => total + item.inputCost,
-    0
-  );
-
-  const totalOutputCost = results.reduce(
-    (total, item) => total + item.outputCost,
-    0
-  );
-
-  const annualCost = totalMonthlyCost * 12;
-
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -69,30 +73,138 @@ export default function Result() {
       maximumFractionDigits: 2,
     }).format(amount);
 
+  // Current costs
+  const totalMonthlyCost = results.reduce(
+    (total, item) => total + Number(item.totalCost || 0),
+    0
+  );
+
+  const totalInputCost = results.reduce(
+    (total, item) => total + Number(item.inputCost || 0),
+    0
+  );
+
+  const totalOutputCost = results.reduce(
+    (total, item) => total + Number(item.outputCost || 0),
+    0
+  );
+
+  const annualCost = totalMonthlyCost * 12;
+
+  // Find cheaper model alternatives for each workload
+  const getRecommendations = (
+    workload: CalculationResult
+  ): Recommendation[] => {
+    const currentModel = modelPricing.find(
+      (model) =>
+        model.id === workload.model || model.name === workload.model
+    );
+
+    if (!currentModel || !currentModel.tier) return [];
+
+    const currentTierRank = tierRank[currentModel.tier];
+
+    if (!currentTierRank) return [];
+
+    const requests = Number(workload.requestsPerMonth);
+    const inputTokens = Number(workload.inputTokens);
+    const outputTokens = Number(workload.outputTokens);
+
+    const currentCost =
+      (requests * inputTokens * currentModel.inputPrice) / 1_000_000 +
+      (requests * outputTokens * currentModel.outputPrice) / 1_000_000;
+
+    // Respect the quality requirement when selecting alternatives
+    let allowedTiers: string[];
+
+    if (workload.qualityRequirement === "must stay frontier") {
+      allowedTiers = ["flagship"];
+    } else if (
+      workload.qualityRequirement === "good enough is fine"
+    ) {
+      allowedTiers = ["mid-tier", "smallest"];
+    } else if (
+      workload.qualityRequirement === "cheapest that works"
+    ) {
+      allowedTiers = ["smallest"];
+    } else {
+      allowedTiers = ["flagship", "mid-tier", "smallest"];
+    }
+
+    return modelPricing
+      .filter((model) => {
+        const candidateRank = tierRank[model.tier];
+
+        return (
+          model.id !== currentModel.id &&
+          model.provider === workload.provider &&
+          model.status === "active" &&
+          allowedTiers.includes(model.tier) &&
+          candidateRank >= currentTierRank
+        );
+      })
+      .map((model) => {
+        const monthlyCost =
+          (requests * inputTokens * model.inputPrice) / 1_000_000 +
+          (requests * outputTokens * model.outputPrice) / 1_000_000;
+
+        return {
+          id: model.id,
+          name: model.name,
+          provider: model.provider,
+          monthlyCost,
+          savings: currentCost - monthlyCost,
+          tier: model.tier,
+        };
+      })
+      .filter((model) => model.savings > 0)
+      .sort((a, b) => a.monthlyCost - b.monthlyCost)
+      .slice(0, 3);
+  };
+
+  // Pick the cheapest eligible alternative for each workload.
+  // Workloads without an alternative retain their current cost.
+  const workloadRecommendations = results.map((item) => ({
+    workload: item,
+    recommendations: getRecommendations(item),
+  }));
+
+  const optimizedMonthlyCost = workloadRecommendations.reduce(
+    (total, item) =>
+      total +
+      (item.recommendations.length > 0
+        ? item.recommendations[0].monthlyCost
+        : Number(item.workload.totalCost)),
+    0
+  );
+
+  const downgradeSavings = Math.max(
+    0,
+    totalMonthlyCost - optimizedMonthlyCost
+  );
+
+  const annualSavings = downgradeSavings * 12;
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#09090b] text-white flex items-center justify-center">
-        Loading results...
+        Loading your results...
       </main>
     );
   }
 
   if (results.length === 0) {
     return (
-      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center px-6">
-        <Activity size={40} className="text-gray-500 mb-4" />
-
+      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center gap-5 px-5">
         <h1 className="text-2xl font-semibold">
           No results found
         </h1>
-
-        <p className="text-gray-400 mt-2 text-center">
-          Please submit your workload information to calculate your AI costs.
+        <p className="text-gray-400 text-center">
+          Please analyse your workload first.
         </p>
-
         <button
           onClick={() => router.push("/analyse")}
-          className="mt-6 rounded-lg bg-white text-black px-5 py-3 font-medium hover:bg-gray-200"
+          className="bg-white text-black px-6 py-3 rounded-lg"
         >
           Go to Analyzer
         </button>
@@ -104,118 +216,87 @@ export default function Result() {
     <main className="min-h-screen bg-[#09090b] text-white px-5 py-8 md:px-12">
 
       {/* Header */}
-      <header className="flex items-center justify-between mb-10">
-        <div>
-          <h1 className="text-2xl font-bold">
+      <header className="flex justify-between items-center mb-10">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push("/analyse")}
+            className="p-2 rounded-lg bg-white/5 hover:bg-white/10"
+          >
+            <ArrowLeft size={20} />
+          </button>
+
+          <h1 className="text-xl font-semibold">
             AI Model Optimizer
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Your AI cost analysis
-          </p>
         </div>
 
         <button
           onClick={() => router.push("/analyse")}
-          className="flex items-center gap-2 border border-gray-700 rounded-lg px-4 py-2 text-sm hover:bg-gray-800"
+          className="border border-white/20 px-4 py-2 rounded-lg text-sm hover:bg-white/10"
         >
-          <ArrowLeft size={16} />
           Edit Workload
         </button>
       </header>
 
-      {/* Page Heading */}
+      {/* Page heading */}
       <section className="mb-8">
-        <h2 className="text-3xl font-bold">
-          Analysis Overview
-        </h2>
-
+        <p className="text-sm text-green-400 mb-2">
+          Analysis completed
+        </p>
+        <h1 className="text-3xl font-bold">
+          Your AI Cost Analysis
+        </h1>
         <p className="text-gray-400 mt-2">
-         ` Heres a breakdown of your current monthly AI spending.`
+          Review your current spending and available model
+          optimization opportunities.
         </p>
       </section>
 
-      {/* Summary Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Current Cost Overview */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-12">
 
-        <div className="bg-[#18181b] border border-gray-800 rounded-xl p-5">
-          <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Monthly AI Cost</p>
-            <DollarSign className="text-blue-400" size={20} />
-          </div>
-
-          <h3 className="text-3xl font-bold mt-4">
+        <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+          <DollarSign className="text-green-400 mb-3" />
+          <p className="text-gray-400 text-sm">Monthly AI Cost</p>
+          <h2 className="text-2xl font-bold mt-2">
             {formatCurrency(totalMonthlyCost)}
-          </h3>
-
-          <p className="text-xs text-gray-500 mt-2">
-            Current estimated spending
-          </p>
+          </h2>
         </div>
 
-        <div className="bg-[#18181b] border border-gray-800 rounded-xl p-5">
-          <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Annual AI Cost</p>
-            <TrendingUp className="text-purple-400" size={20} />
-          </div>
-
-          <h3 className="text-3xl font-bold mt-4">
+        <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+          <TrendingDown className="text-blue-400 mb-3" />
+          <p className="text-gray-400 text-sm">Annual AI Cost</p>
+          <h2 className="text-2xl font-bold mt-2">
             {formatCurrency(annualCost)}
-          </h3>
-
-          <p className="text-xs text-gray-500 mt-2">
-            Projected yearly spending
-          </p>
+          </h2>
         </div>
 
-        <div className="bg-[#18181b] border border-gray-800 rounded-xl p-5">
-          <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Input Token Cost</p>
-            <Cpu className="text-green-400" size={20} />
-          </div>
-
-          <h3 className="text-3xl font-bold mt-4">
+        <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+          <Cpu className="text-purple-400 mb-3" />
+          <p className="text-gray-400 text-sm">Input Token Cost</p>
+          <h2 className="text-2xl font-bold mt-2">
             {formatCurrency(totalInputCost)}
-          </h3>
-
-          <p className="text-xs text-gray-500 mt-2">
-            Total input processing cost
-          </p>
+          </h2>
         </div>
 
-        <div className="bg-[#18181b] border border-gray-800 rounded-xl p-5">
-          <div className="flex justify-between items-center">
-            <p className="text-gray-400 text-sm">Output Token Cost</p>
-            <Coins className="text-orange-400" size={20} />
-          </div>
-
-          <h3 className="text-3xl font-bold mt-4">
+        <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+          <DollarSign className="text-orange-400 mb-3" />
+          <p className="text-gray-400 text-sm">Output Token Cost</p>
+          <h2 className="text-2xl font-bold mt-2">
             {formatCurrency(totalOutputCost)}
-          </h3>
-
-          <p className="text-xs text-gray-500 mt-2">
-            Total output generation cost
-          </p>
+          </h2>
         </div>
-
       </section>
 
       {/* Workload Breakdown */}
-      <section className="mt-10">
+      <section className="mb-12">
+        <h2 className="text-xl font-semibold mb-5">
+          Workload Breakdown
+        </h2>
 
-        <div className="mb-5">
-          <h2 className="text-xl font-semibold">
-            Workload Cost Breakdown
-          </h2>
-
-          <p className="text-sm text-gray-400 mt-1">
-            Understand how much each workload contributes to your AI spending.
-          </p>
-        </div>
-
-        <div className="bg-[#18181b] border border-gray-800 rounded-xl overflow-x-auto">
-
-          <table className="w-full text-left min-w-175">
-            <thead className="bg-[#222225] text-gray-400 text-sm">
+        <div className="overflow-x-auto rounded-xl border border-white/10">
+          <table className="w-full min-w-[750px] text-sm text-left">
+            <thead className="bg-[#18181b] text-gray-400">
               <tr>
                 <th className="p-4">Provider</th>
                 <th className="p-4">Model</th>
@@ -228,111 +309,239 @@ export default function Result() {
             </thead>
 
             <tbody>
-            
-              {results.map((item) => {
-                
-                const selecteditm=modelPricing.find((mod)=> mod.id === item.model)
-
-                return(
+              {results.map((item) => (
                 <tr
                   key={item.id}
-                  className="border-t border-gray-800 text-sm hover:bg-[#202024]"
+                  className="border-t border-white/10"
                 >
                   <td className="p-4">{item.provider}</td>
-                  <td className="p-4 font-medium">{item.model}</td>
-                  <td className="p-4 font-medium">{selecteditm ?.status ??"unknown"}</td>
-                  <td className="p-4 text-gray-400">
-                    {item.taskType}
+                  <td className="p-4">{item.model}</td>
+                  <td className="p-4">
+                    <span className="px-2 py-1 rounded-md bg-white/10 text-xs">
+                      {item.status}
+                    </span>
                   </td>
+                  <td className="p-4">{item.taskType}</td>
                   <td className="p-4">
                     {formatCurrency(item.inputCost)}
                   </td>
                   <td className="p-4">
                     {formatCurrency(item.outputCost)}
                   </td>
-                  <td className="p-4 font-semibold text-green-400">
+                  <td className="p-4 font-semibold">
                     {formatCurrency(item.totalCost)}
                   </td>
-                </tr>)
-     })}
+                </tr>
+              ))}
             </tbody>
           </table>
-
         </div>
       </section>
 
-      {/* Cost Summary */}
-      <section className="mt-8 bg-[#18181b] border border-gray-800 rounded-xl p-6">
-
-        <h2 className="text-xl font-semibold mb-5">
-          Spending Summary
+      {/* Model Downgrade Recommendations */}
+      <section className="mb-12">
+        <h2 className="text-xl font-semibold">
+          Model Optimization Opportunities
         </h2>
+        <p className="text-gray-400 text-sm mt-2 mb-5">
+          Cheaper active models from the same provider, subject to
+          your selected quality requirement.
+        </p>
 
         <div className="space-y-5">
-
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span className="text-gray-400">Input Token Spending</span>
-              <span>{formatCurrency(totalInputCost)}</span>
-            </div>
-
-            <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+          {workloadRecommendations.map(
+            ({ workload, recommendations }) => (
               <div
-                className="h-full bg-blue-500 rounded-full"
-                style={{
-                  width: `${
-                    totalMonthlyCost > 0
-                      ? (totalInputCost / totalMonthlyCost) * 100
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
+                key={workload.id}
+                className="bg-[#18181b] border border-white/10 rounded-xl p-5"
+              >
+                <div className="flex flex-wrap justify-between gap-3 mb-4">
+                  <div>
+                    <p className="text-gray-400 text-sm">
+                      {workload.provider}
+                    </p>
+                    <h3 className="font-semibold">
+                      Current model: {workload.model}
+                    </h3>
+                  </div>
+
+                  <p className="text-sm text-gray-300">
+                    Current cost: {formatCurrency(workload.totalCost)}
+                  </p>
+                </div>
+
+                {recommendations.length > 0 ? (
+                  <div className="space-y-3">
+                    {recommendations.map((recommendation, index) => (
+                      <div
+                        key={recommendation.id}
+                        className="border border-white/10 rounded-lg p-4 flex flex-wrap justify-between gap-3"
+                      >
+                        <div>
+                          <p className="font-medium">
+                            {index + 1}. {recommendation.name}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-1">
+                            {recommendation.tier} model
+                          </p>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="font-semibold">
+                            {formatCurrency(recommendation.monthlyCost)}
+                            <span className="text-gray-400 text-xs">
+                              {" "}/month
+                            </span>
+                          </p>
+                          <p className="text-green-400 text-sm">
+                            Save {formatCurrency(recommendation.savings)}
+                            /month
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-400 text-sm">
+                    No cheaper eligible active model was found for
+                    this workload. Keeping the current model is the
+                    recommendation.
+                  </p>
+                )}
+              </div>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* Savings Summary */}
+      <section className="bg-[#18181b] border border-green-500/20 rounded-xl p-6 mb-12">
+        <h2 className="text-xl font-semibold mb-2">
+          Estimated Optimization Savings
+        </h2>
+
+        <p className="text-gray-400 text-sm mb-6">
+          Savings from the cheapest eligible model alternative
+          for each workload. Other optimization levers are not
+          included yet.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <p className="text-gray-400 text-sm">
+              Current monthly cost
+            </p>
+            <h3 className="text-2xl font-bold mt-2">
+              {formatCurrency(totalMonthlyCost)}
+            </h3>
           </div>
 
           <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span className="text-gray-400">Output Token Spending</span>
-              <span>{formatCurrency(totalOutputCost)}</span>
-            </div>
+            <p className="text-gray-400 text-sm">
+              Estimated optimized cost
+            </p>
+            <h3 className="text-2xl font-bold mt-2">
+              {formatCurrency(optimizedMonthlyCost)}
+            </h3>
+          </div>
 
-            <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-purple-500 rounded-full"
-                style={{
-                  width: `${
-                    totalMonthlyCost > 0
-                      ? (totalOutputCost / totalMonthlyCost) * 100
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
+          <div>
+            <p className="text-gray-400 text-sm">
+              Monthly savings
+            </p>
+            <h3 className="text-2xl font-bold text-green-400 mt-2">
+              {formatCurrency(downgradeSavings)}
+            </h3>
+          </div>
+        </div>
+
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <p className="text-gray-400 text-sm">
+            Estimated annual savings
+          </p>
+          <h3 className="text-2xl font-bold text-green-400 mt-1">
+            {formatCurrency(annualSavings)}
+          </h3>
+        </div>
+      </section>
+
+      {/* Other Optimization Levers */}
+      <section className="mb-12">
+        <h2 className="text-xl font-semibold mb-2">
+          Other Optimization Levers
+        </h2>
+        <p className="text-gray-400 text-sm mb-5">
+          These features are part of the planned optimization engine
+          but are not included in your savings calculation yet.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+            <Lock className="text-blue-400 mb-3" />
+            <h3 className="font-semibold">Prompt Caching</h3>
+            <p className="text-gray-400 text-sm mt-2">
+              Estimate savings from repeated prompt prefixes.
+            </p>
+            <p className="text-yellow-400 text-xs mt-4">
+              Not implemented
+            </p>
+          </div>
+
+          <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+            <Layers className="text-purple-400 mb-3" />
+            <h3 className="font-semibold">Batch Processing</h3>
+            <p className="text-gray-400 text-sm mt-2">
+              Estimate savings for requests that can wait up to 24 hours.
+            </p>
+            <p className="text-yellow-400 text-xs mt-4">
+              Not implemented
+            </p>
+          </div>
+
+          <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+            <GitBranch className="text-orange-400 mb-3" />
+            <h3 className="font-semibold">Intelligent Routing</h3>
+            <p className="text-gray-400 text-sm mt-2">
+              Route eligible workloads to lower-cost models.
+            </p>
+            <p className="text-yellow-400 text-xs mt-4">
+              Not implemented
+            </p>
+          </div>
+
+          <div className="bg-[#18181b] border border-white/10 p-5 rounded-xl">
+            <Clock className="text-green-400 mb-3" />
+            <h3 className="font-semibold">Committed Capacity</h3>
+            <p className="text-gray-400 text-sm mt-2">
+              Model the assignments flat 20% committed-capacity discount.
+            </p>
+            <p className="text-yellow-400 text-xs mt-4">
+              Not implemented
+            </p>
           </div>
 
         </div>
       </section>
 
       {/* Next Step */}
-      <section className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-blue-500/10 border border-blue-500/20 rounded-xl p-6">
-
+      
+      <section className="flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-white/10 pt-8">
         <div>
           <h2 className="text-lg font-semibold">
-            Ready to optimize your AI costs?
+            Want to update your workload?
           </h2>
-
-          <p className="text-sm text-gray-400 mt-1">
-            Explore cheaper model alternatives and optimization opportunities.
+          <p className="text-gray-400 text-sm mt-1">
+            Change your workload inputs and run the analysis again.
           </p>
         </div>
 
         <button
           onClick={() => router.push("/analyse")}
-          className="bg-blue-600 hover:bg-blue-700 px-5 py-3 rounded-lg font-medium text-sm whitespace-nowrap"
+          className="bg-white text-black px-6 py-3 rounded-lg font-medium hover:bg-gray-200"
         >
-          Edit Workloads
+          Edit Workload
         </button>
-
       </section>
 
     </main>

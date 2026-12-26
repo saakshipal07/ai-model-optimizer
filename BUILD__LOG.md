@@ -83,9 +83,8 @@ Next Task:
 - creating Result dashboard (Third Page).
 
 --------------------------------------------------------------------------------------------------------
-
 Day 4 (25-12-2026)
-Hours worked: [4hr]
+Hours worked: [5hr]
 
 Today's Implementation 
 1) designing a Result dashboard(Thirdpage).
@@ -114,3 +113,31 @@ Solution:
 
 Next Task:
 - implementing Recommendation functionality.
+
+------------------------------------------------------------------------------------------------------
+Day 5 (26-12-2026)
+Hours worked: [5.5hr]
+
+Today's Implementation 
+1) understand the recommandation functionality.
+2) Implementing recommandation functionality .
+3) redesign the Result dashboard according to docs statement.
+
+Learning:
+1) Learn some recommanded logic function which really help me in recommandation functionality.
+
+Technology Used:
+- TypeScript
+- Tailwind CSS
+- Next.js
+
+Stuck on:
+1) some form logics for showing data on the page.
+2) Implementing a same tier or quality relavent model on recommandation section .
+
+Solution:
+1) for some logic related issue i use google for it .
+
+
+Next Task:
+- create a optimization levers and showing its value on result page.

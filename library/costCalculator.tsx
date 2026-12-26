@@ -8,6 +8,7 @@ type CostInput = {
   inputPrice: number;
   outputPrice: number;
   status:string
+  
 };
 
 export function calculateWorkloadCost(data: CostInput) {
@@ -31,7 +32,7 @@ export function calculateWorkloadCost(data: CostInput) {
     inputCost,
     outputCost,
     totalCost,
-    status
+  
   };
 }
 

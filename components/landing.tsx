@@ -36,11 +36,11 @@ function Landing() {
      <div className=" p-5 flex flex-col justify-center items-center gap-10  md:flex-row  md:gap-10">
       <div className='flex items-center gap-2 justify-between '>
         <SquareChartGantt size={45}/>
-        <h2 className="text-[30px]">Lorem ipsum dolor sit.</h2>
+        <h2 className="text-[30px]">Saving cost</h2>
       </div>
       <div className='flex items-center gap-2 justify-between'>
         <TrendingUp size={45} />
-        <h2 className="text-[30px]">Lorem ipsum dolor sit.</h2>
+        <h2 className="text-[30px]"> Lower AI costing</h2>
       </div>
             </div>
     </div>

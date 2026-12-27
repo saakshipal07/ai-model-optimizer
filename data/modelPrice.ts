@@ -15,10 +15,7 @@ export type ModelPricing = {
   id: string;
   name: string;
   provider: string;
-
   tier: "flagship" | "mid-tier" | "smallest";
-
-  // Price per 1 million tokens
   inputPrice: number;
   outputPrice: number;
 
@@ -28,11 +25,6 @@ export type ModelPricing = {
 };
 
 export const modelPricing: ModelPricing[] = [
-
- 
-  // OPENAI
- 
-
   {
     id: "gpt-4o-mini",
     name: "gpt-4o-mini",

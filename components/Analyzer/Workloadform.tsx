@@ -5,12 +5,13 @@ import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {calculateWorkloadCost} from '@/library/costCalculator'
 import { modelPricing } from "@/data/modelPrice";
+
 // import Result from "@/components/results/page"
 
 
 
 
-type Workload = {
+export type Workload = {
   id: number;
   provider: string;
   model: string;
@@ -48,16 +49,19 @@ const createWorkload = (id: number): Workload => ({
 });
 
 
+type WorkloadFormProps={
+  initialWorkloads?:Workload[];
+};
 
-export default function WorkloadForm() {
+export default function WorkloadForm({initialWorkloads,}:WorkloadFormProps) {
   const rout=useRouter();
    
   
   
   // 3. Store multiple workloads in an array
-  const [workloads, setWorkloads] = useState<Workload[]>([
-    createWorkload(1),
-  ]);
+  const [workloads, setWorkloads] = useState<Workload[]>(()=>(
+    initialWorkloads?.length?initialWorkloads:[createWorkload(1)]
+  ));
   const [isload,setIsload]=useState(false);
 
   
@@ -94,22 +98,28 @@ export default function WorkloadForm() {
       )
     );
   };
-  useEffect(()=>{
-    const saveData=localStorage.getItem("workloads");
-    if(saveData)
-      {
-      try{
-        const paresdata:Workload[]= JSON.parse(saveData);
-        //eslint-disable-next-line react-hooks/set-state-in-effect
-        setWorkloads(paresdata);
-      }
-      catch{
-        localStorage.removeItem("workloads")
-      }
-    }
+//  useEffect for load localStorage
+useEffect(() => {
+  if (initialWorkloads?.length) {
+    //eslint-disable-next-line react-hooks/set-state-in-effect
+    setWorkloads(initialWorkloads);
     setIsload(true);
+    return;
+  }
 
-  },[])
+  const saveData = localStorage.getItem("workloads");
+
+  if (saveData) {
+    try {
+      const parsedData: Workload[] = JSON.parse(saveData);
+      setWorkloads(parsedData);
+    } catch {
+      localStorage.removeItem("workloads");
+    }
+  }
+
+  setIsload(true);
+}, [initialWorkloads]);
 
   useEffect(()=>{
     if(isload){
@@ -164,8 +174,22 @@ export default function WorkloadForm() {
     }
     try {
     const results = workloads.map((workload) => {
-      const pricing =modelPricing.find((model)=>model.name === workload.model);
-      console.log("Pricing is here-", pricing)
+      // const pricing =modelPricing.find((model)=>model.name === workload.model);
+      // console.log("Pricing is here-", pricing)
+
+      console.log("Selected model:", workload.model);
+
+// console.log(
+//   pricing models:",
+//   modelPricing.map((model) => model.name)
+// );
+
+const pricing = modelPricing.find(
+  (model) => model.name.trim().toLowerCase() ===
+    workload.model.trim().toLowerCase()
+);
+
+console.log("Matched pricing:", pricing);
 
       if (!pricing) {
         throw new Error(`Pricing not found for ${workload.model}`);
@@ -180,7 +204,9 @@ export default function WorkloadForm() {
       });
           return {
         ...workload,
-        ...cost,};
+        ...cost,
+      repeatedPrefixShare:Number(workload.repeatedPrefixShare),
+    batchEligibleShare:Number(workload.batchEligibleShare)};
       }
 
   );
@@ -472,7 +498,7 @@ export default function WorkloadForm() {
               type="number"
               min="0"
               max="100"
-              step='1'
+              step='any'
               value={workload.repeatedPrefixShare}
               onChange={(e) =>
                 handleChange(

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPERBASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPERBASE_ANON_KEY;
 
 export async function POST(request: Request) {
+  console.log("URL:",supabaseUrl)
+  console.log("KEY:",supabaseKey)
   try {
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(

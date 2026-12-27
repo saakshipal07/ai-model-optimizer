@@ -54,6 +54,46 @@ export default function Result() {
 
   const router = useRouter();
 
+  const handleShareReport = async () => {
+  try {
+    const results = JSON.parse(
+      localStorage.getItem("calculateResults") || "[]"
+    );
+
+    if (!results.length) {
+      alert("No results available to share.");
+      return;
+    }
+
+    const response = await fetch("/api/reports", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ results }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to create report.");
+    }
+
+    const reportUrl = `${window.location.origin}/report/${data.reportId}`;
+
+    await navigator.clipboard.writeText(reportUrl);
+
+    alert("Report link copied successfully!");
+  } catch (error) {
+    console.error("Share report error:", error);
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to share report."
+    );
+  }
+};
+
 
   // save Result loaded here
   useEffect(() => {
@@ -309,13 +349,24 @@ const findPricingModel = (modelName: string) => {
             AI Model Optimizer
           </h1>
         </div>
+        
+       <div className='flex gap-5'>
 
+       <button
+          onClick={handleShareReport}
+          className="rounded-lg bg-blue-600 px-5 py-3 text-white hover:bg-blue-700"
+         >
+           Share Report
+               </button>
+       
         <button
           onClick={() => router.push("/analyse")}
           className="border border-white/20 px-4 py-2 rounded-lg text-sm hover:bg-white/10"
         >
           Edit Workload
         </button>
+        </div>
+
       </header>
 
       {/* PAGE HEADING */}

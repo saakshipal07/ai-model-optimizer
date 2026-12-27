@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+AI Model Optimizer
 
-## Getting Started
+An AI workload cost analysis tool that helps teams estimate LLM spending, compare model costs, and explore potential optimization opportunities.
 
-First, run the development server:
+Problem
 
-```bash
+As applications increasingly depend on large language models, API costs can become difficult to monitor and control.
+
+Teams need a clearer understanding of workload-level spending and alternative model costs.
+
+AI Model Optimizer provides a simple way to analyze workloads and explore potential savings.
+
+Features
+
+- Multiple AI workload inputs.
+- Plain-English workload extraction using Gemini.
+- Manual workload entry and editing.
+- Zod validation of extracted workload data.
+- Deterministic input and output token cost calculations.
+- Model recommendations based on provider and quality requirements.
+- Separate visibility into additional optimization opportunities.
+- Lead capture using Supabase.
+- Shareable public cost analysis reports.
+
+Current limitations: Batch processing, automatic intelligent routing, and committed-capacity savings are not fully implemented. These are not included in the calculated savings.
+
+Technology Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Google Gemini API
+- Zod
+- Supabase
+- Vitest
+- Lucide React
+
+Getting Started
+
+Prerequisites
+
+- Node.js
+- npm
+- A Gemini API key
+- A Supabase project
+
+Installation
+
+Clone the repository:
+
+git clone <https://github.com/saakshipal07/ai-model-optimizer.git>
+cd ai-model-optimizer
+
+Install dependencies:
+
+npm install
+
+Environment Variables
+
+Create ".env.local" in the project root:
+
+GEMINI_API_KEY=your_gemini_api_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_key
+
+Never commit ".env.local" or private API keys.
+
+Run Locally
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Testing
 
-## Learn More
+Run automated tests:
 
-To learn more about Next.js, take a look at the following resources:
+npm test
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run lint:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+npm run lint
 
-## Deploy on Vercel
+Build the application:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+npm run build
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Application Flow
+
+1. User opens the analyzer.
+2. User enters workloads manually or describes them in plain English.
+3. Gemini extracts structured workload information.
+4. Zod validates the extracted information.
+5. User reviews and edits workload data.
+6. The deterministic cost engine calculates monthly spending.
+7. The application displays model recommendations and available optimization estimates.
+8. Users can submit their contact details and create shareable reports.
+
+Project Documentation
+
+- "ARCHITECTURE.md" — System design and architecture.
+- "BUILD_LOG.md" — Development progress.
+- "RETRO.md" — Development retrospective.
+- "TESTS.md" — Automated test coverage.
+- "PRICING_SOURCES.md" — Pricing references and verification status.
+- "MODEL_TIERS.md" — Model quality tier assumptions.
+- "PROMPTS.md" — LLM prompts and output schema.
+- "GTM.md" — Go-to-market strategy.
+- "UNIT_ECONOMICS.md" — Business model and financial assumptions.
+- "CUSTOMER_CONVERSATIONS.md" — Customer discovery scenarios and validation plan.
+- "LANDING_COPY.md" — Landing page messaging.
+- "METRICS.md" — Product success metrics.
+
+Disclaimer
+
+Cost calculations are estimates based on user inputs and the configured pricing dataset. Actual provider invoices may differ due to pricing changes, tokenization, caching behavior, and other billing factors.

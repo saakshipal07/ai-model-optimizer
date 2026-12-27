@@ -20,8 +20,8 @@ function Landing() {
   return (
   <>
     {!showAnalyzer? (
-     <div className=' h-full flex flex-col items-center justify-between  px-10
-     py-20 gap-4 md:h-[calc(100vh-78px)]  md:py-60 lg:py-50 
+     <div className=' h-[calc(100vh-78px)]  flex flex-col items-center    px-10
+     py-20 gap-4 md:py-50 lg:py-30 
       '>
       <div className=" flex flex-col items-center gap-3 md:gap-8 md:py-10 lg:py-7 lg:gap-8">
           <div className=" text-6xl font-serif text-center py-5 flex flex-col items-center gap-3 md:text-6xl md:py-3 md:gap-2 ">Your AI costs are out of control.<br/><span className="text-blue-900 ">We fix it</span> </div>

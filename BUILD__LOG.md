@@ -1,151 +1,182 @@
-Day 1   (22-12-2026)
-Hours worked: [1.5hr]
 
-Today's Implementation 
-1) Initialize a Project with Next.js and TypeScript.
-2) setup folder Structure.
-3) initial commit of project in git.
+Day 1 — 2026-12-22
 
-Learning:
-1) Understand the file structure of Next.js and TypeScript project.
-2) Understand how to perform Routing in Next.js.
+Hours worked: 1.5
 
-Technology Used:
-- Next.js
-- TypeScript
-- Tailwind CSS
+Shipped today:
 
-Stuck on:
-1) designing pages of project.
+- Initialized the project using Next.js and TypeScript.
+- Set up the initial folder structure.
+- Created the initial Git commit.
 
-solution:
-- By using chatgpt and some Pintrest options decide a design of first page UI design.
+Learned:
 
-Next Task:
--Implementing 1st page according to my desired design.
----------------------------------------------------------------------------------------------
-Day 2 (23-12-2026)
-Hours worked: [3.5hr]
-
-Today's Implementation 
-1) designing a responsive first page.
-2) Create a Navbar and body section .
-3) work on responsiveness of page.
-
-Learning:
-1) Understand to create a responsive page.
-
-Technology Used:
-- TypeScript
-- Tailwind CSS
-- Next.js
+- Understood the Next.js and TypeScript project structure.
+- Learned the basics of routing in Next.js.
 
 Stuck on:
-1) Styling a body Section and write a professional tag line in body section.
-2) for built responsive page in each-width. 
+
+- Deciding on the initial page design and layout.
+
+Tomorrow:
+
+- Finalize the landing page design.
+- Implement the first page based on the selected design.
+
+---
+
+Day 2 — 2026-12-23
+
+Hours worked: 3.5
+
+Shipped today:
+
+- Designed and implemented the responsive landing page.
+- Created the navigation bar and hero/body section.
+- Worked on responsive layouts for different screen widths.
+
+Learned:
+
+- Practiced building responsive pages using Tailwind CSS.
+- Improved understanding of width and layout adjustments across screen sizes.
+
+Stuck on:
+
+- Styling the hero section and writing a professional tagline.
+- Making the layout consistent across different screen widths.
+
+Tomorrow:
+
+- Implement the Analyzer page.
+- Start building the workload input form.
+
+---
+
+Day 3 — 2026-12-24
+
+Hours worked: 5
+
+Shipped today:
+
+- Designed the Analyzer page.
+- Created the workload form and its fields.
+- Worked on responsive styling and initial form logic.
+
+Learned:
+
+- Understood form validation concepts.
+- Practiced percentage validation and local storage-related logic.
+
+Stuck on:
+
+- Form styling and choosing appropriate input fields.
+- Handling percentage validation and form logic.
+- Maintaining responsive layouts.
+
+Tomorrow:
+
+- Implement form submission functionality.
+- Start building the Results dashboard.
+
+---
+
+Day 4 — 2026-12-25
+
+Hours worked: 5
+
+Shipped today:
+
+- Designed the Results dashboard.
+- Implemented calculated values for display in the dashboard.
+- Prepared a model pricing dataset covering different AI providers.
+- Organized provider and model data separately.
+
+Learned:
+
+- Improved my understanding of calculation logic and displaying dynamic values.
+- Learned the importance of separating model pricing data from application components.
+- Understood how pricing and model status information can be collected from provider documentation.
+
+Stuck on:
+
+- Displaying calculated workload data correctly.
+- Structuring and integrating model data from different providers.
+
+Tomorrow:
+
+- Implement model recommendation functionality.
+- Explore prompt caching optimization.
+
+---
+
+Day 5 — 2026-12-26
+
+Hours worked: 8
+
+Shipped today:
+
+- Implemented model recommendation functionality.
+- Redesigned the Results dashboard according to the assignment requirements.
+- Added the Prompt Caching Optimization section with available caching-related data.
+- Worked on comparing models within relevant quality tiers.
+
+Learned:
+
+- Understood the logic behind model recommendations.
+- Learned about prompt caching and how caching prices differ from standard input token prices.
+- Improved my understanding of using provider documentation to interpret pricing information.
+
+Stuck on:
+
+- Finding relevant alternative models within the same quality tier.
+- Understanding and implementing caching calculations.
+- Displaying caching-related estimates correctly in the Results dashboard.
+
+Tomorrow:
+
+- Explore batch processing optimization.
+- Implement API functionality and database integration.
+- Work on report sharing and testing.
+
+---
+
+Day 6 — 2026-12-27
+
+Hours worked: 9
+
+Shipped today:
+
+- Implemented API functionality for workload analysis.
+- Integrated Gemini API for workload extraction.
+- Set up Supabase and created the required database tables.
+- Implemented the shareable report feature.
+- Worked on dynamic report generation and viewing.
+- Added unit tests using Vitest.
+- Created the mandatory project documentation.
+
+Learned:
+
+- Improved my understanding of API integration and data fetching.
+- Learned the basics of Supabase database setup and permissions.
+- Practiced schema validation using Zod.
+- Learned how to write and run unit tests.
+- Improved my understanding of dynamic report generation and sharing.
+
+Stuck on:
+
+- Setting up and writing test files.
+- Resolving issues with report sharing.
+- Implementing dynamic report generation and database integration.
 
 Solution:
-1) by using tailwind.css doc fix nav width property for each width size.
-2) for professional tagline and text using google AI and gemini.
 
-Next Task:
-- implementing Analyzer page (Second Page).
+- Used Gemini to understand and resolve testing-related issues.
+- Used ChatGPT for debugging report sharing and dynamic report generation.
+- Used documentation and AI assistance to understand API integration and database setup.
 
--------------------------------------------------------------------------------------------------------- 
-Day 3 (24-12-2026)
-Hours worked: [5hr]
+Tomorrow:
 
-Today's Implementation 
-1) designing a second page.
-2) work on responsiveness of page.
-3) Creating Form and its field logic.
-
-Learning:
-1) Understand some validation logics.
-
-Technology Used:
-- TypeScript
-- Tailwind CSS
-- Next.js
-
-Stuck on:
-1) Styling a form Section and write a professional tag line in body section and fields in form .
-2) for built responsive page in each-width. 
-3) some form logics.(percentage validation, localstorage)
-
-Solution:
-1) by using tailwind.css doc fix styling.
-2) for professional tagline and text using google AI and gemini.
-3) For some logic issues also using AI.
-
-Next Task:
-- implementing form onsubmit functionality.
-- creating Result dashboard (Third Page).
-
---------------------------------------------------------------------------------------------------------
-Day 4 (25-12-2026)
-Hours worked: [5hr]
-
-Today's Implementation 
-1) designing a Result dashboard(Thirdpage).
-2) work on responsiveness of page.
-3) Implementing logic for show a calculated date in dashboard.
-4) prepare a data of each company(provider) models
-
-Learning:
-1) Understand some validation logics.
-2) some logic which really help me to shown data in dashboard
-3) importance of seperate file for data and updation of local storage.
-
-Technology Used:
-- TypeScript
-- Tailwind CSS
-- Next.js
-
-Stuck on:
-1) some form logics for showing data on the page.
-2) Implementing a each company(Provider) model's data.
-
-Solution:
-1) Resolve the logic of showing calculated value on page by using localstorage updation and AI 
-2) for Implementing each Provider(company) model's data using each provider's official site(docs)
-  for checking each model's name,price(input/output), and also its status. 
-
-Next Task:
-- implementing Recommendation functionality.
-
-------------------------------------------------------------------------------------------------------
-Day 5 (26-12-2026)
-Hours worked: [8hr]
-
-Today's Implementation 
-1) understand the recommandation functionality.
-2) Implementing recommandation functionality .
-3) redesign the Result dashboard according to docs statement.
-3) caching data is shown on result Dashboard (Prompt Caching Optimization) section.
-
-Learning:
-1) Learn some recommanded logic function which really help me in recommandation functionality.
-2) About caching data of model and its value.
-
-Technology Used:
-- TypeScript
-- Tailwind CSS
-- Next.js
-- AI (chatgpt) 
-
-
-Stuck on:
-1) some form logics for showing data on the page.
-2) Implementing a same tier or quality relavent model on recommandation section.
-3) In caching value and data.
-4) cahcing value implementaion on result dashboard.
-
-Solution:
-1) for some logic related issue i use google for it .
-2) for clear a logic of caching I use chatgpt and for read a value of caching i use oficial model docs.
-
-
-Next Task:
-- create a Batching and showing its value on result dashboard.
-
+- Explore batch processing optimization.
+- Final verification of the application.
+- Review documentation and submission requirements.
+- Deploy the application and prepare the final submission.

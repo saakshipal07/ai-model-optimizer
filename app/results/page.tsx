@@ -8,6 +8,7 @@ import {ArrowLeft,TrendingDown,DollarSign,Cpu,Clock,Lock, Layers,GitBranch} from
 import { modelPricing } from "@/data/modelPrice";
 import { calculateCachingSavings } from "@/library/cachingCalculator";
 import LeadCapture from "@/components/Results/LeadCapture";
+import { calculateDowngradeSummary } from "@/library/optimizationSummary";
 
 
 //  ---------types-------------
@@ -268,27 +269,25 @@ const findPricingModel = (modelName: string) => {
   };
 
  
-  // OPTIMIZED COST
+// ------------------optimised cost---------------
   const workloadRecommendations = results.map((item) => ({
     workload: item,
     recommendations: getRecommendations(item),
   }));
 
-  const optimizedMonthlyCost = workloadRecommendations.reduce(
-    (total, item) =>
-      total +
-      (item.recommendations.length > 0
-        ? item.recommendations[0].monthlyCost
-        : Number(item.workload.totalCost)),
-    0
-  );
+  
 
-  const downgradeSavings = Math.max(
-    0,
-    totalMonthlyCost - optimizedMonthlyCost
-  );
+  const downgradeSummary = calculateDowngradeSummary(
+  totalMonthlyCost,
+  workloadRecommendations.map((item) => item.workload),
+  workloadRecommendations.map((item) => item.recommendations)
+);
 
-  const annualSavings = downgradeSavings * 12;
+const {
+  optimizedMonthlyCost,
+  monthlySavings: downgradeSavings,
+  annualSavings,
+} = downgradeSummary;
 
  
   // LOADING
